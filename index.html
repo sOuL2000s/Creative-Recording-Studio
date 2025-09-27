@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Recording Studio</title>
+    <style>
+        /* Base styles - always apply */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            overflow: hidden; /* Prevent scroll issues with draggable PIP */
+        }
+
+        /* Theme variables */
+        :root {
+            --bg-color: #f0f2f5;
+            --text-color: #333;
+            --control-bg: #ffffff;
+            --button-bg: #007bff;
+            --button-text: #fff;
+            --button-hover-bg: #0056b3;
+            --border-color: #ddd;
+            --pip-border: 2px solid #007bff;
+        }
+
+        /* Light Theme (default) */
+        .theme-light {
+            --bg-color: #f0f2f5;
+            --text-color: #333;
+            --control-bg: #ffffff;
+            --button-bg: #007bff;
+            --button-text: #fff;
+            --button-hover-bg: #0056b3;
+            --border-color: #ddd;
+            --pip-border: 2px solid #007bff;
+        }
+
+        /* Dark Theme */
+        .theme-dark {
+            --bg-color: #222831;
+            --text-color: #eeeeee;
+            --control-bg: #393e46;
+            --button-bg: #00adb5;
+            --button-text: #eeeeee;
+            --button-hover-bg: #007c81;
+            --border-color: #444;
+            --pip-border: 2px solid #00adb5;
+        }
+
+        /* Neon Theme */
+        .theme-neon {
+            --bg-color: #0d001a;
+            --text-color: #00ff00; /* Neon green */
+            --control-bg: #1a0033;
+            --button-bg: #ff00ff; /* Neon pink */
+            --button-text: #0d001a;
+            --button-hover-bg: #cc00cc;
+            --border-color: #00ffff; /* Neon cyan */
+            --pip-border: 2px solid #ff00ff;
+        }
+
+        /* Retro Theme */
+        .theme-retro {
+            --bg-color: #a7a7a7;
+            --text-color: #000;
+            --control-bg: #c0c0c0;
+            --button-bg: #800080; /* Purple */
+            --button-text: #ffcc00; /* Gold */
+            --button-hover-bg: #660066;
+            --border-color: #666;
+            --pip-border: 2px solid #800080;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            background-color: var(--control-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 20px;
+        }
+
+        .studio-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+        }
+
+        button:hover {
+            background-color: var(--button-hover-bg);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .theme-selector {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .theme-selector label {
+            margin-right: 10px;
+            color: var(--text-color);
+        }
+
+        .theme-selector select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--control-bg);
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        /* Video Previews & Canvas */
+        .video-previews {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            min-height: 200px; /* Placeholder */
+            position: relative; /* For PIP */
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            background-color: rgba(0,0,0,0.05); /* slightly darker background for contrast */
+            box-sizing: border-box; /* Include padding in element's total width/height */
+        }
+
+        .screen-preview {
+            width: 100%;
+            height: auto;
+            max-height: 400px; /* Limit height */
+            background-color: #333;
+            border-radius: 8px;
+            display: block; /* To remove extra space below video */
+            object-fit: contain; /* Ensure screen content is visible */
+        }
+        
+        .pip-container {
+            position: absolute; /* Relative to .video-previews */
+            top: 20px;
+            left: 20px;
+            width: 200px;
+            height: 150px;
+            border: var(--pip-border);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: grab;
+            resize: both; /* For resizing */
+            z-index: 20; /* Above screen preview */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex; /* To center video */
+            justify-content: center;
+            align-items: center;
+            background-color: black; /* Default background if video fails */
+            box-sizing: border-box; /* Include padding/border in element's total width/height */
+        }
+
+        .pip-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Ensures video fills PIP without distortion */
+        }
+
+        #recordingCanvas {
+            display: none; /* Hidden, as it's the source for MediaRecorder, not direct display */
+        }
+
+        .message {
+            margin-top: 20px;
+            color: var(--text-color);
+            font-size: 0.9em;
+        }
+        .message.error {
+            color: #dc3545; /* Red for errors */
+        }
+    </style>
+</head>
+<body class="theme-light">
+    <div class="container">
+        <h1>Creative Recording Studio</h1>
+
+        <div class="theme-selector">
+            <label for="themeSelect">Choose Theme:</label>
+            <select id="themeSelect">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="neon">Neon</option>
+                <option value="retro">Retro</option>
+            </select>
+        </div>
+
+        <div class="studio-controls">
+            <button id="startRecordingBtn">Start Recording</button>
+            <button id="stopRecordingBtn" disabled>Stop Recording</button>
+        </div>
+
+        <div class="video-previews">
+            <!-- Screen preview video -->
+            <video id="screenVideo" class="screen-preview" autoplay muted></video>
+            
+            <!-- Picture-in-Picture container for webcam -->
+            <div id="pipContainer" class="pip-container">
+                <video id="pipVideo" class="pip-video" autoplay muted></video>
+            </div>
+        </div>
+        
+        <!-- This canvas is where screen and PIP are merged for recording. It's hidden. -->
+        <canvas id="recordingCanvas"></canvas>
+
+        <p id="statusMessage" class="message"></p>
+    </div>
+
+    <script>
+        // --- Element References ---
+        const body = document.body;
+        const themeSelect = document.getElementById('themeSelect');
+        const startRecordingBtn = document.getElementById('startRecordingBtn');
+        const stopRecordingBtn = document.getElementById('stopRecordingBtn');
+        const screenVideo = document.getElementById('screenVideo');
+        const pipVideo = document.getElementById('pipVideo');
+        const pipContainer = document.getElementById('pipContainer');
+        const recordingCanvas = document.getElementById('recordingCanvas');
+        const statusMessage = document.getElementById('statusMessage');
+        const ctx = recordingCanvas.getContext('2d');
+
+        // --- Global Variables ---
+        let screenStream;
+        let cameraStream;
+        let mediaRecorder;
+        let recordedChunks = [];
+        let animationFrameId; // To control the canvas drawing loop
+
+        // --- Theme Management ---
+        function applyTheme(themeName) {
+            body.className = `theme-${themeName}`;
+            localStorage.setItem('selectedTheme', themeName); // Save theme preference
+        }
+
+        themeSelect.addEventListener('change', (event) => {
+            applyTheme(event.target.value);
+        });
+
+        // Load saved theme on page load or set default to 'light'
+        const savedTheme = localStorage.getItem('selectedTheme') || 'light';
+        themeSelect.value = savedTheme;
+        applyTheme(savedTheme);
+
+        // --- PIP Draggable and Resizable Logic ---
+        let isDragging = false;
+        let xOffset = 0, yOffset = 0; // Current transform offsets
+
+        pipContainer.addEventListener('mousedown', (e) => {
+            // Only initiate drag if clicking on the container itself or its direct children
+            // This allows the resize handles to work without triggering drag
+            if (e.target === pipContainer || e.target === pipVideo) {
+                isDragging = true;
+                // Calculate initial mouse position relative to the element's top-left corner
+                const style = window.getComputedStyle(pipContainer);
+                const transform = new DOMMatrixReadOnly(style.transform);
+                xOffset = transform.m41; // Current translate X
+                yOffset = transform.m42; // Current translate Y
+
+                // Store where the mouse clicked relative to the element's current position
+                // This prevents the element from jumping when you start dragging
+                initialX = e.clientX - xOffset;
+                initialY = e.clientY - yOffset;
+
+                pipContainer.style.cursor = 'grabbing';
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            e.preventDefault(); // Prevent text selection etc.
+            
+            // Calculate new offset from initial mouse position
+            xOffset = e.clientX - initialX;
+            yOffset = e.clientY - initialY;
+            
+            pipContainer.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            pipContainer.style.cursor = 'grab';
+        });
+
+
+        // --- Recording Logic ---
+
+        async function startRecording() {
+            statusMessage.textContent = 'Requesting screen and camera permissions...';
+            statusMessage.classList.remove('error');
+
+            try {
+                // 1. Get Screen Stream (with system audio if available)
+                screenStream = await navigator.mediaDevices.getDisplayMedia({
+                    video: { cursor: "always" },
+                    audio: { echoCancellation: true, noiseSuppression: true } // Request system audio
+                });
+                screenVideo.srcObject = screenStream;
+                screenVideo.play();
+
+                // 2. Get Camera Stream (with microphone audio)
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: { echoCancellation: true, noiseSuppression: true } // Request microphone audio
+                });
+                pipVideo.srcObject = cameraStream;
+                pipVideo.play();
+                
+                // Set canvas dimensions to match screen stream's video track resolution
+                const screenTrack = screenStream.getVideoTracks()[0];
+                if (screenTrack) {
+                    const settings = screenTrack.getSettings();
+                    recordingCanvas.width = settings.width || 1280;
+                    recordingCanvas.height = settings.height || 720;
+                } else {
+                    // Fallback if settings are not immediately available
+                    recordingCanvas.width = 1280;
+                    recordingCanvas.height = 720;
+                }
+                
+                // 3. Start drawing screen and PIP to the hidden canvas
+                drawCanvas();
+
+                // 4. Create a combined stream for MediaRecorder
+                // Get the video track from the canvas
+                const canvasStream = recordingCanvas.captureStream(30); // 30 FPS for canvas capture
+
+                // Add audio tracks from screen and camera to the canvas stream
+                screenStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+                cameraStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+
+                // 5. Initialize MediaRecorder
+                mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm; codecs=vp8,opus' }); 
+                // Using 'vp8,opus' for good compatibility and quality. Can experiment with 'vp9', 'h264' if supported.
+
+                recordedChunks = [];
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `recording-${new Date().toISOString().replace(/:/g, '-')}.webm`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url); // Clean up URL object
+                    a.remove(); // Remove temporary link
+                    statusMessage.textContent = 'Recording saved!';
+                };
+
+                mediaRecorder.start();
+                startRecordingBtn.disabled = true;
+                stopRecordingBtn.disabled = false;
+                statusMessage.textContent = 'Recording started! Adjust your PIP position/size as needed.';
+
+            } catch (err) {
+                statusMessage.textContent = `Error starting recording: ${err.name} - ${err.message}`;
+                statusMessage.classList.add('error');
+                console.error('Error starting recording:', err);
+                stopStreams(); // Ensure streams are stopped if an error occurs
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                cancelAnimationFrame(animationFrameId); // Stop canvas drawing loop
+                stopStreams(); // Stop all media tracks
+                startRecordingBtn.disabled = false;
+                stopRecordingBtn.disabled = true;
+                statusMessage.textContent = 'Recording stopped. Preparing download...';
+            }
+        }
+
+        function stopStreams() {
+            if (screenStream) {
+                screenStream.getTracks().forEach(track => track.stop());
+                screenVideo.srcObject = null;
+                screenStream = null;
+            }
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                pipVideo.srcObject = null;
+                cameraStream = null;
+            }
+        }
+
+        // --- Canvas Drawing Function (runs continuously during recording) ---
+        function drawCanvas() {
+            ctx.clearRect(0, 0, recordingCanvas.width, recordingCanvas.height);
+
+            // Draw the screen video as the background
+            if (screenVideo.readyState === screenVideo.HAVE_ENOUGH_DATA) {
+                ctx.drawImage(screenVideo, 0, 0, recordingCanvas.width, recordingCanvas.height);
+            }
+
+            // Draw the PIP video on top of the screen capture
+            if (pipVideo.readyState === pipVideo.HAVE_ENOUGH_DATA && pipContainer.style.display !== 'none') {
+                // Get the current *visual* position and size of the PIP container
+                // pipContainer is positioned relative to .video-previews
+                const pipContainerRect = pipContainer.getBoundingClientRect();
+                const videoPreviewsRect = pipContainer.parentElement.getBoundingClientRect(); // Get parent's rect
+
+                // Calculate PIP's position relative to its parent `.video-previews`
+                const pipRelX = pipContainerRect.left - videoPreviewsRect.left;
+                const pipRelY = pipContainerRect.top - videoPreviewsRect.top;
+                
+                // Get the actual displayed width/height of the screen preview video in the browser
+                // This is used to calculate the scaling factor
+                const screenPreviewDisplayWidth = screenVideo.offsetWidth;
+                const screenPreviewDisplayHeight = screenVideo.offsetHeight;
+
+                // Calculate scaling factors from the preview display size to the canvas recording size
+                const scaleX = recordingCanvas.width / screenPreviewDisplayWidth;
+                const scaleY = recordingCanvas.height / screenPreviewDisplayHeight;
+                
+                // Calculate PIP position and size on the canvas
+                const pipCanvasX = pipRelX * scaleX;
+                const pipCanvasY = pipRelY * scaleY;
+                const pipCanvasW = pipContainerRect.width * scaleX;
+                const pipCanvasH = pipContainerRect.height * scaleY;
+
+                ctx.drawImage(pipVideo, pipCanvasX, pipCanvasY, pipCanvasW, pipCanvasH);
+            }
+
+            // Continue the drawing loop
+            animationFrameId = requestAnimationFrame(drawCanvas);
+        }
+
+        // --- Event Listeners for Controls ---
+        startRecordingBtn.addEventListener('click', startRecording);
+        stopRecordingBtn.addEventListener('click', stopRecording);
+
+        // --- Initial UI State ---
+        stopRecordingBtn.disabled = true;
+    </script>
+</body>
+</html>
