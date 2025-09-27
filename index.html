@@ -3,105 +3,418 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Creative Recording Studio</title>
+    <title>Pro Screen & Camera Recorder</title>
+    <!-- Google Fonts: Poppins for headings, Roboto for body -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-        /* Base styles - always apply */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            color: var(--text-color);
-            transition: background-color 0.3s, color 0.3s;
-            overflow: hidden; /* Prevent scroll issues with draggable PIP */
-        }
-
-        /* Theme variables */
+        /* --- Base Styles & Global Variables --- */
         :root {
-            --bg-color: #f0f2f5;
+            /* Default Light Theme Variables */
+            --bg-color: #f5f7fa;
+            --gradient-start: var(--bg-color); /* Fallback for no gradient */
+            --gradient-end: var(--bg-color);
             --text-color: #333;
+            --alt-text-color: #555; /* For secondary text like header p */
             --control-bg: #ffffff;
             --button-bg: #007bff;
             --button-text: #fff;
             --button-hover-bg: #0056b3;
-            --border-color: #ddd;
+            --border-color: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
             --pip-border: 2px solid #007bff;
+            --record-indicator-color: #e74c3c;
+            --message-info-color: #2c3e50;
+            --message-error-color: #e74c3c;
+            --message-success-color: #28a745;
+            --input-bg: #ffffff;
+            --input-border: #ccc;
+            --highlight-color: #007bff; /* For focus states */
+            --icon-color: #6c757d; /* Default icon color */
         }
 
-        /* Light Theme (default) */
-        .theme-light {
-            --bg-color: #f0f2f5;
-            --text-color: #333;
-            --control-bg: #ffffff;
-            --button-bg: #007bff;
-            --button-text: #fff;
-            --button-hover-bg: #0056b3;
-            --border-color: #ddd;
-            --pip-border: 2px solid #007bff;
-        }
-
+        /* --- Theme Definitions --- */
         /* Dark Theme */
         .theme-dark {
             --bg-color: #222831;
+            --gradient-start: #222831;
+            --gradient-end: #1A1F26;
             --text-color: #eeeeee;
+            --alt-text-color: #cccccc;
             --control-bg: #393e46;
             --button-bg: #00adb5;
             --button-text: #eeeeee;
             --button-hover-bg: #007c81;
             --border-color: #444;
+            --shadow-color: rgba(0, 0, 0, 0.4);
             --pip-border: 2px solid #00adb5;
+            --record-indicator-color: #ff6f6f; /* brighter red */
+            --message-info-color: #eeeeee;
+            --message-error-color: #ff6f6f;
+            --message-success-color: #66bb6a;
+            --input-bg: #4a5059;
+            --input-border: #555;
+            --highlight-color: #00adb5;
+            --icon-color: #999;
         }
 
         /* Neon Theme */
         .theme-neon {
             --bg-color: #0d001a;
+            --gradient-start: #0d001a;
+            --gradient-end: #1a0033;
             --text-color: #00ff00; /* Neon green */
+            --alt-text-color: #00dd00;
             --control-bg: #1a0033;
             --button-bg: #ff00ff; /* Neon pink */
             --button-text: #0d001a;
             --button-hover-bg: #cc00cc;
             --border-color: #00ffff; /* Neon cyan */
+            --shadow-color: rgba(255, 0, 255, 0.6);
             --pip-border: 2px solid #ff00ff;
+            --record-indicator-color: #ff00ff;
+            --message-info-color: #00ffff;
+            --message-error-color: #ff00ff;
+            --message-success-color: #00ff00;
+            --input-bg: #330066;
+            --input-border: #00ffff;
+            --highlight-color: #00ffff;
+            --icon-color: #00ffff;
         }
 
         /* Retro Theme */
         .theme-retro {
             --bg-color: #a7a7a7;
+            --gradient-start: #a7a7a7;
+            --gradient-end: #c0c0c0;
             --text-color: #000;
+            --alt-text-color: #333;
             --control-bg: #c0c0c0;
             --button-bg: #800080; /* Purple */
             --button-text: #ffcc00; /* Gold */
             --button-hover-bg: #660066;
             --border-color: #666;
+            --shadow-color: rgba(0, 0, 0, 0.2);
             --pip-border: 2px solid #800080;
+            --record-indicator-color: #ff0000;
+            --message-info-color: #000;
+            --message-error-color: #ff0000;
+            --message-success-color: #008000;
+            --input-bg: #d0d0d0;
+            --input-border: #888;
+            --highlight-color: #800080;
+            --icon-color: #555;
         }
 
+        /* Modern Professional Theme */
+        .theme-modern-pro {
+            --bg-color: #eef2f5;
+            --gradient-start: var(--bg-color);
+            --gradient-end: var(--bg-color);
+            --text-color: #34495e;
+            --alt-text-color: #7f8c8d;
+            --control-bg: #ffffff;
+            --button-bg: #3498db;
+            --button-text: #fff;
+            --button-hover-bg: #2980b9;
+            --border-color: #bdc3c7;
+            --shadow-color: rgba(52, 73, 94, 0.15);
+            --pip-border: 2px solid #3498db;
+            --record-indicator-color: #e74c3c;
+            --message-info-color: #34495e;
+            --message-error-color: #e74c3c;
+            --message-success-color: #2ecc71;
+            --input-bg: #ecf0f1;
+            --input-border: #ccc;
+            --highlight-color: #3498db;
+            --icon-color: #34495e;
+        }
+
+        /* Forest Green Theme */
+        .theme-forest-green {
+            --bg-color: #e8f5e9;
+            --gradient-start: #e8f5e9;
+            --gradient-end: #d0edce;
+            --text-color: #2e7d32;
+            --alt-text-color: #4caf50;
+            --control-bg: #ffffff;
+            --button-bg: #43a047;
+            --button-text: #fff;
+            --button-hover-bg: #388e3c;
+            --border-color: #a5d6a7;
+            --shadow-color: rgba(46, 125, 50, 0.15);
+            --pip-border: 2px solid #43a047;
+            --record-indicator-color: #d32f2f;
+            --message-info-color: #2e7d32;
+            --message-error-color: #d32f2f;
+            --message-success-color: #66bb6a;
+            --input-bg: #f1f8e9;
+            --input-border: #a5d6a7;
+            --highlight-color: #43a047;
+            --icon-color: #43a047;
+        }
+
+        /* Ocean Blue Theme */
+        .theme-ocean-blue {
+            --bg-color: #e0f2f7;
+            --gradient-start: #e0f2f7;
+            --gradient-end: #c6e7f1;
+            --text-color: #01579b;
+            --alt-text-color: #0288d1;
+            --control-bg: #ffffff;
+            --button-bg: #03a9f4;
+            --button-text: #fff;
+            --button-hover-bg: #0288d1;
+            --border-color: #81d4fa;
+            --shadow-color: rgba(1, 87, 155, 0.15);
+            --pip-border: 2px solid #03a9f4;
+            --record-indicator-color: #d32f2f;
+            --message-info-color: #01579b;
+            --message-error-color: #d32f2f;
+            --message-success-color: #66bb6a;
+            --input-bg: #e1f5fe;
+            --input-border: #81d4fa;
+            --highlight-color: #03a9f4;
+            --icon-color: #03a9f4;
+        }
+
+        /* Sunset Glow Theme */
+        .theme-sunset-glow {
+            --bg-color: #fce4ec;
+            --gradient-start: #fce4ec;
+            --gradient-end: #f48fb1;
+            --text-color: #ad1457;
+            --alt-text-color: #d81b60;
+            --control-bg: #ffffff;
+            --button-bg: #ec407a;
+            --button-text: #fff;
+            --button-hover-bg: #d81b60;
+            --border-color: #f8bbd0;
+            --shadow-color: rgba(173, 20, 87, 0.15);
+            --pip-border: 2px solid #ec407a;
+            --record-indicator-color: #ef6c00;
+            --message-info-color: #ad1457;
+            --message-error-color: #ef6c00;
+            --message-success-color: #66bb6a;
+            --input-bg: #fce4ec;
+            --input-border: #f8bbd0;
+            --highlight-color: #ec407a;
+            --icon-color: #ad1457;
+        }
+
+        /* High Contrast Theme */
+        .theme-high-contrast {
+            --bg-color: #000000;
+            --gradient-start: var(--bg-color);
+            --gradient-end: var(--bg-color);
+            --text-color: #ffffff;
+            --alt-text-color: #cccccc;
+            --control-bg: #1a1a1a;
+            --button-bg: #00ffff; /* Cyan accent */
+            --button-text: #000000;
+            --button-hover-bg: #00cccc;
+            --border-color: #ffffff;
+            --shadow-color: rgba(255, 255, 255, 0.3);
+            --pip-border: 2px solid #ff00ff; /* Magenta accent */
+            --record-indicator-color: #ff0000;
+            --message-info-color: #00ffff;
+            --message-error-color: #ff0000;
+            --message-success-color: #00ff00;
+            --input-bg: #333333;
+            --input-border: #ffffff;
+            --highlight-color: #ffff00;
+            --icon-color: #ffffff;
+        }
+
+        /* Cyberpunk Theme */
+        .theme-cyberpunk {
+            --bg-color: #0a0a1a;
+            --gradient-start: #0a0a1a;
+            --gradient-end: #1a0a2a;
+            --text-color: #00fffa;
+            --alt-text-color: #00e0e0;
+            --control-bg: #1e0b3a;
+            --button-bg: #ff00c3; /* Electric pink */
+            --button-text: #0a0a1a;
+            --button-hover-bg: #cc00a0;
+            --border-color: #00fffa;
+            --shadow-color: rgba(0, 255, 250, 0.5);
+            --pip-border: 2px solid #ff00c3;
+            --record-indicator-color: #ff3300;
+            --message-info-color: #00fffa;
+            --message-error-color: #ff3300;
+            --message-success-color: #00ff00;
+            --input-bg: #2f174d;
+            --input-border: #00fffa;
+            --highlight-color: #ff00c3;
+            --icon-color: #00fffa;
+        }
+
+        /* Lavender Dream Theme */
+        .theme-lavender-dream {
+            --bg-color: #f3e5f5;
+            --gradient-start: #f3e5f5;
+            --gradient-end: #e1bee7;
+            --text-color: #4a148c;
+            --alt-text-color: #6a1b9a;
+            --control-bg: #ffffff;
+            --button-bg: #9c27b0;
+            --button-text: #fff;
+            --button-hover-bg: #8e24aa;
+            --border-color: #ce93d8;
+            --shadow-color: rgba(74, 20, 140, 0.1);
+            --pip-border: 2px solid #9c27b0;
+            --record-indicator-color: #d32f2f;
+            --message-info-color: #4a148c;
+            --message-error-color: #d32f2f;
+            --message-success-color: #66bb6a;
+            --input-bg: #f8bbd0; /* Pinkish for contrast */
+            --input-border: #ce93d8;
+            --highlight-color: #9c27b0;
+            --icon-color: #6a1b9a;
+        }
+
+        /* Warm Sepia Theme */
+        .theme-warm-sepia {
+            --bg-color: #f5f0e1;
+            --gradient-start: #f5f0e1;
+            --gradient-end: #e0d8c0;
+            --text-color: #5a4f41;
+            --alt-text-color: #7b7161;
+            --control-bg: #efebe9;
+            --button-bg: #8d6e63; /* Brown */
+            --button-text: #fff;
+            --button-hover-bg: #795548;
+            --border-color: #d7ccc8;
+            --shadow-color: rgba(90, 79, 65, 0.1);
+            --pip-border: 2px solid #8d6e63;
+            --record-indicator-color: #c62828;
+            --message-info-color: #5a4f41;
+            --message-error-color: #c62828;
+            --message-success-color: #66bb6a;
+            --input-bg: #fdf8ed;
+            --input-border: #d7ccc8;
+            --highlight-color: #8d6e63;
+            --icon-color: #7b7161;
+        }
+
+        /* --- Global Reset & Base Layout --- */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            background-image: linear-gradient(to bottom right, var(--gradient-start), var(--gradient-end));
+            transition: background-color 0.3s, color 0.3s, background-image 0.3s;
+            overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px 0;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            color: var(--text-color);
+            margin: 0;
+            font-size: 2.5em;
+            letter-spacing: 1px;
+        }
+        header p {
+            font-size: 1.1em;
+            color: var(--alt-text-color); /* Uses new alt-text-color */
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        header h1 i {
+            color: var(--icon-color); /* Uses new icon-color */
+            margin-right: 10px;
+            font-size: 0.9em;
+        }
+
+        /* --- Main Container --- */
         .container {
             width: 90%;
             max-width: 1200px;
             background-color: var(--control-bg);
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px var(--shadow-color);
+            padding: 30px;
             text-align: center;
             position: relative;
             z-index: 10;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
         }
 
-        h1 {
+        /* --- Theme Selector --- */
+        .theme-selector {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .theme-selector label {
             color: var(--text-color);
-            margin-bottom: 20px;
         }
 
+        .theme-selector label i {
+            color: var(--icon-color);
+            margin-right: 5px;
+        }
+
+        .theme-selector select {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--input-border); /* Uses input-border */
+            background-color: var(--input-bg); /* Uses input-bg */
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23666'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); /* Default arrow, could be themed */
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 20px;
+        }
+        .theme-selector select:focus {
+            outline: none;
+            border-color: var(--highlight-color); /* Uses highlight-color */
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2); /* Generic blue shadow for focus clarity */
+        }
+
+        /* --- Studio Controls --- */
         .studio-controls {
             display: flex;
+            flex-wrap: wrap;
             justify-content: center;
             gap: 15px;
             margin-bottom: 25px;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: rgba(0,0,0,0.02);
+            border: 1px dashed var(--border-color); /* Added subtle border */
         }
 
         button {
@@ -111,133 +424,309 @@
             cursor: pointer;
             font-size: 1rem;
             font-weight: bold;
-            transition: background-color 0.3s, transform 0.2s;
-            background-color: var(--button-bg);
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+            background-color: var(--button-bg); /* Default button background */
             color: var(--button-text);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
 
-        button:hover {
+        button i {
+            font-size: 1.1em;
+        }
+
+        button:hover:not(:disabled) {
             background-color: var(--button-hover-bg);
             transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
         button:disabled {
             background-color: #ccc;
+            color: #999;
             cursor: not-allowed;
             transform: none;
+            box-shadow: none;
+            opacity: 0.7;
+        }
+        
+        /* Specific button styling (semantic colors, overrides theme's button-bg) */
+        #stopRecordingBtn {
+            background-color: #dc3545; /* Red for stop */
+        }
+        #stopRecordingBtn:hover:not(:disabled) {
+            background-color: #c82333;
+        }
+        #downloadRecordingBtn, #downloadNowBtn { /* Both download buttons */
+            background-color: #28a745; /* Green for download */
+        }
+        #downloadRecordingBtn:hover:not(:disabled), #downloadNowBtn:hover:not(:disabled) {
+            background-color: #218838;
+        }
+        #pipToggleButton {
+            background-color: #6c757d; /* Grey for toggle */
+        }
+        #pipToggleButton:hover:not(:disabled) {
+            background-color: #5a6268;
         }
 
-        .theme-selector {
-            margin-top: 20px;
-            margin-bottom: 20px;
-        }
-
-        .theme-selector label {
-            margin-right: 10px;
-            color: var(--text-color);
-        }
-
-        .theme-selector select {
-            padding: 8px;
-            border-radius: 5px;
-            border: 1px solid var(--border-color);
-            background-color: var(--control-bg);
-            color: var(--text-color);
-            cursor: pointer;
-        }
-
-        /* Video Previews & Canvas */
-        .video-previews {
+        /* --- Recording Status & Timer --- */
+        .recording-info {
             display: flex;
             justify-content: center;
-            gap: 20px;
+            align-items: center;
+            gap: 15px;
+            margin-top: -15px;
             margin-bottom: 25px;
-            min-height: 200px; /* Placeholder */
-            position: relative; /* For PIP */
-            border: 1px dashed var(--border-color);
-            border-radius: 8px;
-            padding: 10px;
-            background-color: rgba(0,0,0,0.05); /* slightly darker background for contrast */
-            box-sizing: border-box; /* Include padding in element's total width/height */
+            font-weight: bold;
+            color: var(--text-color);
+            min-height: 25px;
+        }
+
+        .record-indicator {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: var(--record-indicator-color);
+            display: none;
+            animation: pulse 1.5s infinite ease-out;
+        }
+        .record-indicator.active {
+            display: block;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.7; }
+        }
+
+        #recordingTimer {
+            font-size: 1.1em;
+            color: var(--record-indicator-color);
+        }
+
+        /* --- Video Previews & Canvas --- */
+        .video-previews {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 400px;
+            background-color: rgba(0, 0, 0, 0.1);
+            border: 2px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
         }
 
         .screen-preview {
             width: 100%;
-            height: auto;
-            max-height: 400px; /* Limit height */
+            max-height: 600px;
             background-color: #333;
             border-radius: 8px;
-            display: block; /* To remove extra space below video */
-            object-fit: contain; /* Ensure screen content is visible */
+            display: block;
+            object-fit: contain;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
         }
         
         .pip-container {
-            position: absolute; /* Relative to .video-previews */
+            position: absolute;
             top: 20px;
             left: 20px;
-            width: 200px;
-            height: 150px;
+            width: 250px;
+            height: 180px;
             border: var(--pip-border);
-            border-radius: 8px;
+            border-radius: 10px;
             overflow: hidden;
             cursor: grab;
-            resize: both; /* For resizing */
-            z-index: 20; /* Above screen preview */
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            display: flex; /* To center video */
+            resize: both;
+            z-index: 20;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            display: flex;
             justify-content: center;
             align-items: center;
-            background-color: black; /* Default background if video fails */
-            box-sizing: border-box; /* Include padding/border in element's total width/height */
+            background-color: black;
+            box-sizing: border-box;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        /* Resizing handles for PIP */
+        .pip-container:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 15px;
+            height: 15px;
+            background: var(--pip-border); /* Visually indicate resize corner */
+            cursor: se-resize;
+            border-radius: 0 0 8px 0;
         }
 
+        .pip-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8);
+        }
         .pip-video {
             width: 100%;
             height: 100%;
-            object-fit: cover; /* Ensures video fills PIP without distortion */
+            object-fit: cover;
         }
 
         #recordingCanvas {
-            display: none; /* Hidden, as it's the source for MediaRecorder, not direct display */
+            display: none;
         }
 
+        /* --- Status Messages --- */
         .message {
-            margin-top: 20px;
-            color: var(--text-color);
-            font-size: 0.9em;
+            margin-top: 15px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: bold;
+            text-align: center;
+            color: var(--message-info-color);
+            background-color: rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.05);
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         .message.error {
-            color: #dc3545; /* Red for errors */
+            color: var(--message-error-color);
+            background-color: rgba(220, 53, 69, 0.1);
+            border-color: rgba(220, 53, 69, 0.3);
+        }
+        .message.success {
+            color: var(--message-success-color);
+            background-color: rgba(40, 167, 69, 0.1);
+            border-color: rgba(40, 167, 69, 0.3);
+        }
+
+        /* --- Recorded Preview Section --- */
+        #recordedPreviewSection {
+            display: none;
+            margin-top: 30px;
+            width: 90%;
+            max-width: 1200px;
+            background-color: var(--control-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px var(--shadow-color);
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        #recordedPreviewSection h2 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            margin-bottom: 20px;
+        }
+        #recordedVideoPreview {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            max-height: 450px;
+            background-color: #000;
+            border-radius: 8px;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        /* --- Responsive Adjustments --- */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+            .container {
+                padding: 20px;
+            }
+            .studio-controls button {
+                width: 100%;
+                justify-content: center;
+                padding: 10px 15px;
+            }
+            .video-previews {
+                min-height: 300px;
+            }
+            .pip-container {
+                width: 150px;
+                height: 100px;
+            }
+            .theme-selector {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.6em;
+            }
+            .message {
+                font-size: 0.85em;
+                padding: 8px 10px;
+            }
+            .pip-container {
+                width: 120px;
+                height: 80px;
+                top: 10px;
+                left: 10px;
+            }
         }
     </style>
 </head>
 <body class="theme-light">
-    <div class="container">
-        <h1>Creative Recording Studio</h1>
+    <header>
+        <h1><i class="fas fa-video"></i> Pro Screen & Camera Recorder</h1>
+        <p>Capture your screen and webcam with Picture-in-Picture capability.</p>
+    </header>
 
+    <div class="container">
         <div class="theme-selector">
-            <label for="themeSelect">Choose Theme:</label>
+            <label for="themeSelect"><i class="fas fa-palette"></i> Choose Theme:</label>
             <select id="themeSelect">
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
                 <option value="neon">Neon</option>
                 <option value="retro">Retro</option>
+                <option value="modern-pro">Modern Pro</option>
+                <option value="forest-green">Forest Green</option>
+                <option value="ocean-blue">Ocean Blue</option>
+                <option value="sunset-glow">Sunset Glow</option>
+                <option value="high-contrast">High Contrast</option>
+                <option value="cyberpunk">Cyberpunk</option>
+                <option value="lavender-dream">Lavender Dream</option>
+                <option value="warm-sepia">Warm Sepia</option>
             </select>
         </div>
 
         <div class="studio-controls">
-            <button id="startRecordingBtn">Start Recording</button>
-            <button id="stopRecordingBtn" disabled>Stop Recording</button>
+            <button id="startRecordingBtn" title="Start capturing screen and camera"><i class="fas fa-play"></i> Start Recording</button>
+            <button id="stopRecordingBtn" disabled title="Stop recording and download"><i class="fas fa-stop"></i> Stop Recording</button>
+            <button id="pipToggleButton" title="Toggle Picture-in-Picture (Webcam) visibility"><i class="fas fa-camera"></i> Toggle PIP</button>
+            <button id="downloadRecordingBtn" disabled title="Download the last recorded video" style="display:none;"><i class="fas fa-download"></i> Download Last Recording</button>
+        </div>
+
+        <div class="recording-info">
+            <span class="record-indicator" id="recordIndicator"></span>
+            <span id="recordingTimer">00:00</span>
         </div>
 
         <div class="video-previews">
             <!-- Screen preview video -->
-            <video id="screenVideo" class="screen-preview" autoplay muted></video>
+            <video id="screenVideo" class="screen-preview" autoplay muted playsinline title="Your Screen Preview"></video>
             
             <!-- Picture-in-Picture container for webcam -->
-            <div id="pipContainer" class="pip-container">
-                <video id="pipVideo" class="pip-video" autoplay muted></video>
+            <div id="pipContainer" class="pip-container" title="Your Webcam (Drag & Resize)">
+                <video id="pipVideo" class="pip-video" autoplay muted playsinline></video>
             </div>
+            <p id="previewPlaceholder" class="message" style="position: absolute;">Click 'Start Recording' to enable previews!</p>
         </div>
         
         <!-- This canvas is where screen and PIP are merged for recording. It's hidden. -->
@@ -246,30 +735,52 @@
         <p id="statusMessage" class="message"></p>
     </div>
 
+    <!-- Section to preview the recorded video before downloading -->
+    <div id="recordedPreviewSection">
+        <h2><i class="fas fa-file-video"></i> Last Recorded Video</h2>
+        <video id="recordedVideoPreview" controls></video>
+        <button id="downloadNowBtn" title="Download this video to your computer"><i class="fas fa-download"></i> Download Now</button>
+    </div>
+
     <script>
-        // --- Element References ---
+        // --- DOM Element References ---
         const body = document.body;
         const themeSelect = document.getElementById('themeSelect');
         const startRecordingBtn = document.getElementById('startRecordingBtn');
         const stopRecordingBtn = document.getElementById('stopRecordingBtn');
+        const pipToggleButton = document.getElementById('pipToggleButton');
+        const downloadRecordingBtn = document.getElementById('downloadRecordingBtn'); // Button for previous recording
         const screenVideo = document.getElementById('screenVideo');
         const pipVideo = document.getElementById('pipVideo');
         const pipContainer = document.getElementById('pipContainer');
         const recordingCanvas = document.getElementById('recordingCanvas');
         const statusMessage = document.getElementById('statusMessage');
+        const recordIndicator = document.getElementById('recordIndicator');
+        const recordingTimer = document.getElementById('recordingTimer');
+        const previewPlaceholder = document.getElementById('previewPlaceholder');
+        const recordedPreviewSection = document.getElementById('recordedPreviewSection');
+        const recordedVideoPreview = document.getElementById('recordedVideoPreview');
+        const downloadNowBtn = document.getElementById('downloadNowBtn');
         const ctx = recordingCanvas.getContext('2d');
 
-        // --- Global Variables ---
-        let screenStream;
-        let cameraStream;
-        let mediaRecorder;
+        // --- Global State Variables ---
+        let screenStream = null;
+        let cameraStream = null;
+        let mediaRecorder = null;
         let recordedChunks = [];
-        let animationFrameId; // To control the canvas drawing loop
+        let animationFrameId = null; // For the canvas drawing loop
+        let recordingStartTime = null;
+        let timerInterval = null;
+        let lastRecordingBlob = null; // Stores the blob of the last recording for preview/re-download
+
+        // --- PIP Drag & Resize State ---
+        let isDragging = false;
+        let xOffset = 0, yOffset = 0; // Mouse position relative to element's top-left corner
 
         // --- Theme Management ---
         function applyTheme(themeName) {
             body.className = `theme-${themeName}`;
-            localStorage.setItem('selectedTheme', themeName); // Save theme preference
+            localStorage.setItem('selectedTheme', themeName); // Save user preference
         }
 
         themeSelect.addEventListener('change', (event) => {
@@ -281,39 +792,36 @@
         themeSelect.value = savedTheme;
         applyTheme(savedTheme);
 
-        // --- PIP Draggable and Resizable Logic ---
-        let isDragging = false;
-        let xOffset = 0, yOffset = 0; // Current transform offsets
-
+        // --- PIP Draggable Logic ---
         pipContainer.addEventListener('mousedown', (e) => {
-            // Only initiate drag if clicking on the container itself or its direct children
-            // This allows the resize handles to work without triggering drag
+            // Only initiate drag if clicking on the container itself or its direct video child
             if (e.target === pipContainer || e.target === pipVideo) {
                 isDragging = true;
-                // Calculate initial mouse position relative to the element's top-left corner
-                const style = window.getComputedStyle(pipContainer);
-                const transform = new DOMMatrixReadOnly(style.transform);
-                xOffset = transform.m41; // Current translate X
-                yOffset = transform.m42; // Current translate Y
-
-                // Store where the mouse clicked relative to the element's current position
-                // This prevents the element from jumping when you start dragging
-                initialX = e.clientX - xOffset;
-                initialY = e.clientY - yOffset;
-
                 pipContainer.style.cursor = 'grabbing';
+
+                // Store mouse position relative to PIP container's current visual position
+                const pipRect = pipContainer.getBoundingClientRect();
+                xOffset = e.clientX - pipRect.left;
+                yOffset = e.clientY - pipRect.top;
             }
         });
 
         document.addEventListener('mousemove', (e) => {
             if (!isDragging) return;
             e.preventDefault(); // Prevent text selection etc.
+
+            // Calculate new position relative to the parent `.video-previews`
+            const videoPreviewsRect = pipContainer.parentElement.getBoundingClientRect();
             
-            // Calculate new offset from initial mouse position
-            xOffset = e.clientX - initialX;
-            yOffset = e.clientY - initialY;
-            
-            pipContainer.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+            let newLeft = e.clientX - videoPreviewsRect.left - xOffset;
+            let newTop = e.clientY - videoPreviewsRect.top - yOffset;
+
+            // Optional: Clamp PIP position within .video-previews boundaries
+            newLeft = Math.max(0, Math.min(newLeft, videoPreviewsRect.width - pipContainer.offsetWidth));
+            newTop = Math.max(0, Math.min(newTop, videoPreviewsRect.height - pipContainer.offsetHeight));
+
+            pipContainer.style.left = `${newLeft}px`;
+            pipContainer.style.top = `${newTop}px`;
         });
 
         document.addEventListener('mouseup', () => {
@@ -321,98 +829,57 @@
             pipContainer.style.cursor = 'grab';
         });
 
+        // --- Recording Timer Logic ---
+        function startTimer() {
+            recordingStartTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsedTime = Date.now() - recordingStartTime;
+                const seconds = Math.floor((elapsedTime / 1000) % 60).toString().padStart(2, '0');
+                const minutes = Math.floor(elapsedTime / (1000 * 60)).toString().padStart(2, '0');
+                recordingTimer.textContent = `${minutes}:${seconds}`;
+            }, 1000);
+            recordIndicator.classList.add('active');
+        }
 
-        // --- Recording Logic ---
+        function stopTimer() {
+            clearInterval(timerInterval);
+            recordingTimer.textContent = '00:00';
+            recordIndicator.classList.remove('active');
+        }
 
-        async function startRecording() {
-            statusMessage.textContent = 'Requesting screen and camera permissions...';
-            statusMessage.classList.remove('error');
-
+        // --- Media Stream Management ---
+        async function getMediaStreams() {
             try {
-                // 1. Get Screen Stream (with system audio if available)
+                // Request screen stream with system audio
                 screenStream = await navigator.mediaDevices.getDisplayMedia({
                     video: { cursor: "always" },
                     audio: { echoCancellation: true, noiseSuppression: true } // Request system audio
                 });
                 screenVideo.srcObject = screenStream;
                 screenVideo.play();
-
-                // 2. Get Camera Stream (with microphone audio)
+                
+                // Request camera stream with microphone audio
                 cameraStream = await navigator.mediaDevices.getUserMedia({
                     video: true,
                     audio: { echoCancellation: true, noiseSuppression: true } // Request microphone audio
                 });
                 pipVideo.srcObject = cameraStream;
                 pipVideo.play();
-                
-                // Set canvas dimensions to match screen stream's video track resolution
-                const screenTrack = screenStream.getVideoTracks()[0];
-                if (screenTrack) {
-                    const settings = screenTrack.getSettings();
-                    recordingCanvas.width = settings.width || 1280;
-                    recordingCanvas.height = settings.height || 720;
-                } else {
-                    // Fallback if settings are not immediately available
-                    recordingCanvas.width = 1280;
-                    recordingCanvas.height = 720;
-                }
-                
-                // 3. Start drawing screen and PIP to the hidden canvas
-                drawCanvas();
 
-                // 4. Create a combined stream for MediaRecorder
-                // Get the video track from the canvas
-                const canvasStream = recordingCanvas.captureStream(30); // 30 FPS for canvas capture
+                // Hide placeholder once streams are active
+                previewPlaceholder.style.display = 'none';
 
-                // Add audio tracks from screen and camera to the canvas stream
-                screenStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
-                cameraStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+                statusMessage.textContent = 'Screen and camera streams active!';
+                statusMessage.classList.remove('error', 'success');
+                statusMessage.classList.add('info'); // Assuming 'info' is default for text
 
-                // 5. Initialize MediaRecorder
-                mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm; codecs=vp8,opus' }); 
-                // Using 'vp8,opus' for good compatibility and quality. Can experiment with 'vp9', 'h264' if supported.
-
-                recordedChunks = [];
-                mediaRecorder.ondataavailable = (event) => {
-                    if (event.data.size > 0) {
-                        recordedChunks.push(event.data);
-                    }
-                };
-
-                mediaRecorder.onstop = () => {
-                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `recording-${new Date().toISOString().replace(/:/g, '-')}.webm`;
-                    document.body.appendChild(a);
-                    a.click();
-                    window.URL.revokeObjectURL(url); // Clean up URL object
-                    a.remove(); // Remove temporary link
-                    statusMessage.textContent = 'Recording saved!';
-                };
-
-                mediaRecorder.start();
-                startRecordingBtn.disabled = true;
-                stopRecordingBtn.disabled = false;
-                statusMessage.textContent = 'Recording started! Adjust your PIP position/size as needed.';
-
+                return true; // Streams successfully acquired
             } catch (err) {
-                statusMessage.textContent = `Error starting recording: ${err.name} - ${err.message}`;
+                statusMessage.textContent = `Permission Error: ${err.name} - ${err.message}. Please grant access.`;
                 statusMessage.classList.add('error');
-                console.error('Error starting recording:', err);
-                stopStreams(); // Ensure streams are stopped if an error occurs
-            }
-        }
-
-        function stopRecording() {
-            if (mediaRecorder && mediaRecorder.state === 'recording') {
-                mediaRecorder.stop();
-                cancelAnimationFrame(animationFrameId); // Stop canvas drawing loop
-                stopStreams(); // Stop all media tracks
-                startRecordingBtn.disabled = false;
-                stopRecordingBtn.disabled = true;
-                statusMessage.textContent = 'Recording stopped. Preparing download...';
+                console.error('Error getting media streams:', err);
+                stopStreams(); // Ensure any partial streams are stopped
+                return false; // Failed to acquire streams
             }
         }
 
@@ -427,42 +894,61 @@
                 pipVideo.srcObject = null;
                 cameraStream = null;
             }
+            previewPlaceholder.style.display = 'block'; // Show placeholder again
+            pipContainer.classList.remove('hidden'); // Ensure PIP is visible on stream stop
+            pipToggleButton.innerHTML = '<i class="fas fa-camera"></i> Toggle PIP'; // Reset toggle button text
         }
 
         // --- Canvas Drawing Function (runs continuously during recording) ---
         function drawCanvas() {
+            // Set canvas dimensions to match the screen video's current *intrinsic* resolution
+            // This ensures the recorded video has the same resolution as the screen capture source
+            if (screenVideo.videoWidth && screenVideo.videoHeight) {
+                recordingCanvas.width = screenVideo.videoWidth;
+                recordingCanvas.height = screenVideo.videoHeight;
+            } else {
+                // Fallback if videoWidth/Height aren't immediately available
+                recordingCanvas.width = 1280;
+                recordingCanvas.height = 720;
+            }
+
             ctx.clearRect(0, 0, recordingCanvas.width, recordingCanvas.height);
 
-            // Draw the screen video as the background
-            if (screenVideo.readyState === screenVideo.HAVE_ENOUGH_DATA) {
+            // 1. Draw the screen video as the background
+            if (screenVideo.readyState >= screenVideo.HAVE_ENOUGH_DATA) {
                 ctx.drawImage(screenVideo, 0, 0, recordingCanvas.width, recordingCanvas.height);
             }
 
-            // Draw the PIP video on top of the screen capture
-            if (pipVideo.readyState === pipVideo.HAVE_ENOUGH_DATA && pipContainer.style.display !== 'none') {
-                // Get the current *visual* position and size of the PIP container
-                // pipContainer is positioned relative to .video-previews
-                const pipContainerRect = pipContainer.getBoundingClientRect();
-                const videoPreviewsRect = pipContainer.parentElement.getBoundingClientRect(); // Get parent's rect
+            // 2. Draw the PIP video on top, if visible
+            if (pipVideo.readyState >= pipVideo.HAVE_ENOUGH_DATA && !pipContainer.classList.contains('hidden')) {
+                // Get the current *displayed* position and size of the PIP container relative to its parent
+                const pipRect = pipContainer.getBoundingClientRect();
+                const videoPreviewsRect = pipContainer.parentElement.getBoundingClientRect();
 
-                // Calculate PIP's position relative to its parent `.video-previews`
-                const pipRelX = pipContainerRect.left - videoPreviewsRect.left;
-                const pipRelY = pipContainerRect.top - videoPreviewsRect.top;
-                
-                // Get the actual displayed width/height of the screen preview video in the browser
-                // This is used to calculate the scaling factor
+                // Calculate PIP's position and size relative to the *visible* screen preview area
+                const pipRelX = pipRect.left - videoPreviewsRect.left;
+                const pipRelY = pipRect.top - videoPreviewsRect.top;
+                const pipDisplayWidth = pipRect.width;
+                const pipDisplayHeight = pipRect.height;
+
+                // Calculate scaling factors from the *displayed* screen preview size to the *canvas* recording size
+                // We need to use screenVideo.offsetWidth/Height for the display size, as it's what the user sees
                 const screenPreviewDisplayWidth = screenVideo.offsetWidth;
                 const screenPreviewDisplayHeight = screenVideo.offsetHeight;
 
-                // Calculate scaling factors from the preview display size to the canvas recording size
-                const scaleX = recordingCanvas.width / screenPreviewDisplayWidth;
-                const scaleY = recordingCanvas.height / screenPreviewDisplayHeight;
+                let scaleX = 1;
+                let scaleY = 1;
+
+                if (screenPreviewDisplayWidth > 0 && screenPreviewDisplayHeight > 0) {
+                    scaleX = recordingCanvas.width / screenPreviewDisplayWidth;
+                    scaleY = recordingCanvas.height / screenPreviewDisplayHeight;
+                }
                 
                 // Calculate PIP position and size on the canvas
                 const pipCanvasX = pipRelX * scaleX;
                 const pipCanvasY = pipRelY * scaleY;
-                const pipCanvasW = pipContainerRect.width * scaleX;
-                const pipCanvasH = pipContainerRect.height * scaleY;
+                const pipCanvasW = pipDisplayWidth * scaleX;
+                const pipCanvasH = pipDisplayHeight * scaleY;
 
                 ctx.drawImage(pipVideo, pipCanvasX, pipCanvasY, pipCanvasW, pipCanvasH);
             }
@@ -471,12 +957,140 @@
             animationFrameId = requestAnimationFrame(drawCanvas);
         }
 
-        // --- Event Listeners for Controls ---
+        // --- Core Recording Functions ---
+        async function startRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                statusMessage.textContent = 'Already recording!';
+                return;
+            }
+
+            statusMessage.textContent = 'Initializing... Please grant screen and camera permissions.';
+            statusMessage.classList.remove('error', 'success');
+
+            const streamsReady = await getMediaStreams();
+            if (!streamsReady) return;
+
+            // Start drawing to canvas before creating MediaRecorder to ensure video dimensions are set
+            animationFrameId = requestAnimationFrame(drawCanvas);
+
+            // Get the video track from the canvas
+            const canvasStream = recordingCanvas.captureStream(30); // Capture canvas at 30 FPS
+
+            // Add audio tracks from screen and camera to the canvas stream
+            // Check if audio tracks exist before adding
+            screenStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+            cameraStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+
+            try {
+                // Initialize MediaRecorder with preferred MIME type and codecs
+                // 'video/webm; codecs=vp8,opus' is widely supported. 'vp9', 'h264' are options too.
+                mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm; codecs=vp8,opus' }); 
+            } catch (err) {
+                statusMessage.textContent = `Error initializing recorder: ${err.message}. Try a different browser or update it.`;
+                statusMessage.classList.add('error');
+                console.error('MediaRecorder init error:', err);
+                cancelAnimationFrame(animationFrameId);
+                stopStreams();
+                return;
+            }
+
+            recordedChunks = [];
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    recordedChunks.push(event.data);
+                }
+            };
+
+            mediaRecorder.onstop = () => {
+                cancelAnimationFrame(animationFrameId); // Stop canvas drawing loop
+                stopStreams(); // Stop all media tracks
+
+                // Create Blob and URL for the recorded video
+                lastRecordingBlob = new Blob(recordedChunks, { type: 'video/webm' });
+                const videoUrl = URL.createObjectURL(lastRecordingBlob);
+                
+                recordedVideoPreview.src = videoUrl;
+                recordedVideoPreview.load(); // Load the video to make it ready for playback
+                recordedPreviewSection.style.display = 'block'; // Show the preview section
+                downloadRecordingBtn.style.display = 'inline-flex'; // Show the download button in main controls
+                
+                statusMessage.textContent = 'Recording finished! Preview and download below.';
+                statusMessage.classList.remove('error');
+                statusMessage.classList.add('success');
+                
+                stopTimer();
+                updateButtonStates(false); // Enable Start, disable Stop
+            };
+
+            mediaRecorder.onerror = (event) => {
+                statusMessage.textContent = `Recording error: ${event.error.name} - ${event.error.message}`;
+                statusMessage.classList.add('error');
+                console.error('MediaRecorder error:', event.error);
+                cancelAnimationFrame(animationFrameId);
+                stopStreams();
+                stopTimer();
+                updateButtonStates(false);
+            };
+
+            mediaRecorder.start();
+            startTimer();
+            statusMessage.textContent = 'Recording started! Adjust PIP position/size as needed.';
+            statusMessage.classList.remove('error', 'success');
+            updateButtonStates(true); // Disable Start, enable Stop
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                statusMessage.textContent = 'Stopping recording...';
+                statusMessage.classList.remove('error', 'success');
+            }
+        }
+
+        function downloadRecording() {
+            if (lastRecordingBlob) {
+                const url = URL.createObjectURL(lastRecordingBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `recording-${new Date().toISOString().replace(/:/g, '-')}.webm`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url); // Clean up URL object
+                a.remove(); // Remove temporary link
+                statusMessage.textContent = 'Recording downloaded successfully!';
+                statusMessage.classList.remove('error');
+                statusMessage.classList.add('success');
+            } else {
+                statusMessage.textContent = 'No recording available to download.';
+                statusMessage.classList.add('error');
+            }
+        }
+
+        // --- UI State Management ---
+        function updateButtonStates(isRecording) {
+            startRecordingBtn.disabled = isRecording;
+            stopRecordingBtn.disabled = !isRecording;
+            pipToggleButton.disabled = !isRecording; // PIP toggle only active during recording
+        }
+
+        // --- Event Listeners ---
         startRecordingBtn.addEventListener('click', startRecording);
         stopRecordingBtn.addEventListener('click', stopRecording);
+        downloadNowBtn.addEventListener('click', downloadRecording); // For the button in the preview section
+        downloadRecordingBtn.addEventListener('click', downloadRecording); // For the button in the main controls
 
-        // --- Initial UI State ---
-        stopRecordingBtn.disabled = true;
+        pipToggleButton.addEventListener('click', () => {
+            pipContainer.classList.toggle('hidden');
+            pipToggleButton.innerHTML = pipContainer.classList.contains('hidden') 
+                ? '<i class="fas fa-eye"></i> Show PIP' // Changed icon for show/hide
+                : '<i class="fas fa-eye-slash"></i> Hide PIP'; // Changed icon for show/hide
+        });
+
+        // --- Initial Setup ---
+        updateButtonStates(false); // Set initial button states
+        pipToggleButton.disabled = true; // Disable PIP toggle until recording starts
+        statusMessage.textContent = 'Ready to record. Click "Start Recording" to begin.';
+        previewPlaceholder.style.display = 'block'; // Ensure placeholder is visible initially
     </script>
 </body>
 </html>
