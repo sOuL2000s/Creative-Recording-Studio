@@ -608,6 +608,11 @@
             background-color: rgba(40, 167, 69, 0.1);
             border-color: rgba(40, 167, 69, 0.3);
         }
+        .message.info { /* Added .info class for explicit info messages */
+            color: var(--message-info-color);
+            background-color: rgba(0, 123, 255, 0.1);
+            border-color: rgba(0, 123, 255, 0.3);
+        }
 
         /* --- Recorded Preview Section --- */
         #recordedPreviewSection {
@@ -709,7 +714,7 @@
         <div class="studio-controls">
             <button id="startRecordingBtn" title="Start capturing screen and camera"><i class="fas fa-play"></i> Start Recording</button>
             <button id="stopRecordingBtn" disabled title="Stop recording and download"><i class="fas fa-stop"></i> Stop Recording</button>
-            <button id="pipToggleButton" title="Toggle Picture-in-Picture (Webcam) visibility"><i class="fas fa-camera"></i> Toggle PIP</button>
+            <button id="pipToggleButton" title="Toggle Picture-in-Picture (Webcam) visibility"><i class="fas fa-eye-slash"></i> Hide PIP</button>
             <button id="downloadRecordingBtn" disabled title="Download the last recorded video" style="display:none;"><i class="fas fa-download"></i> Download Last Recording</button>
         </div>
 
@@ -742,6 +747,43 @@
         <button id="downloadNowBtn" title="Download this video to your computer"><i class="fas fa-download"></i> Download Now</button>
     </div>
 
+    <!-- Troubleshooting Guide Section -->
+    <div id="troubleshootingSection" class="container" style="display: none; margin-top: 20px;">
+        <h2><i class="fas fa-exclamation-triangle"></i> Troubleshooting Guide</h2>
+        <p id="troubleshootingReason" style="font-weight: bold; margin-bottom: 15px; color: var(--message-error-color);"></p>
+        <ul style="list-style-type: disc; text-align: left; max-width: 600px; margin: 0 auto 20px auto; padding-left: 20px;">
+            <li><strong>Browser Permissions:</strong>
+                <p>Check your browser's site settings. Look for a lock icon or "i" (info) icon in the address bar and ensure "Camera", "Microphone", and "Screen Sharing" (or "Display Media") are set to "Allow" for this site.</p>
+                <p>Sometimes a prompt appears at the top of the browser asking for permission – make sure to click 'Allow'.</p>
+            </li>
+            <li><strong>Operating System Permissions:</strong>
+                <p>Your operating system (Windows, macOS, Linux, Android, iOS) also has privacy settings for camera, microphone, and screen recording. Make sure your browser (e.g., Chrome, Firefox) is granted permission to access these in your system's privacy settings.</p>
+                <ul>
+                    <li><strong>macOS:</strong> System Settings > Privacy & Security > Camera / Microphone / Screen Recording.</li>
+                    <li><strong>Windows:</strong> Settings > Privacy & security > Camera / Microphone / Screen recording.</li>
+                    <li><strong>Linux (e.g., Gnome):</strong> Settings > Privacy > Camera / Microphone / Screen Sharing.</li>
+                </ul>
+            </li>
+            <li><strong>Device Availability:</strong>
+                <p>Ensure your camera and microphone are properly connected and not in use by another application (e.g., Zoom, Google Meet, OBS). Try closing other applications that might be using them.</p>
+                <p>If using an external webcam/mic, ensure it's plugged in correctly and selected correctly in the browser's screen/camera prompt.</p>
+            </li>
+            <li><strong>Browser & System Updates:</strong>
+                <p>Ensure your web browser and operating system are up to date. Outdated software can sometimes cause permission issues or lack support for certain features.</p>
+            </li>
+            <li><strong>Restart:</strong>
+                <p>Try restarting your browser or even your entire device to resolve temporary glitches.</p>
+            </li>
+            <li><strong>Try Another Browser:</strong>
+                <p>If issues persist, try using a different modern browser (e.g., Chrome, Firefox, Edge, Safari) as permission handling can vary.</p>
+            </li>
+            <li><strong>Refresh Page:</strong>
+                <p>A simple page refresh can sometimes help re-trigger permission prompts.</p>
+            </li>
+        </ul>
+        <button id="hideTroubleshootingBtn" class="button" title="Got it, hide this message"><i class="fas fa-times-circle"></i> Hide Guide</button>
+    </div>
+
     <script>
         // --- DOM Element References ---
         const body = document.body;
@@ -762,10 +804,16 @@
         const recordedVideoPreview = document.getElementById('recordedVideoPreview');
         const downloadNowBtn = document.getElementById('downloadNowBtn');
         const ctx = recordingCanvas.getContext('2d');
+        const troubleshootingSection = document.getElementById('troubleshootingSection');
+        const troubleshootingReason = document.getElementById('troubleshootingReason');
+        const hideTroubleshootingBtn = document.getElementById('hideTroubleshootingBtn');
+
 
         // --- Global State Variables ---
         let screenStream = null;
         let cameraStream = null;
+        let hasScreenStream = false; // Track if screen stream is active
+        let hasCameraStream = false; // Track if camera stream is active
         let mediaRecorder = null;
         let recordedChunks = [];
         let animationFrameId = null; // For the canvas drawing loop
@@ -847,80 +895,184 @@
             recordIndicator.classList.remove('active');
         }
 
+        // --- Status and Troubleshooting Management ---
+        function updateStatus(message, type = 'info') {
+            statusMessage.textContent = message;
+            statusMessage.classList.remove('error', 'success', 'info'); // Clear previous types
+            statusMessage.classList.add(type);
+        }
+
+        function showTroubleshooting(reason) {
+            troubleshootingSection.style.display = 'block';
+            recordedPreviewSection.style.display = 'none'; // Hide preview if troubleshooting is shown
+
+            let reasonText = '';
+            switch (reason) {
+                case 'screen-denied':
+                    reasonText = 'Screen Sharing Permission Denied: You need to grant permission to share your screen.';
+                    break;
+                case 'screen-not-found':
+                    reasonText = 'No Screen Available: No screen or window was selected, or a display device was not found.';
+                    break;
+                case 'screen-error':
+                    reasonText = 'Screen Sharing Error: An unexpected error occurred while trying to access your screen.';
+                    break;
+                case 'camera-mic-denied':
+                    reasonText = 'Camera/Microphone Permission Denied: You need to grant permission to access your camera and microphone.';
+                    break;
+                case 'camera-mic-not-found':
+                    reasonText = 'No Camera/Microphone Found: No camera or microphone devices were detected.';
+                    break;
+                case 'camera-mic-in-use':
+                    reasonText = 'Camera/Microphone In Use: Your camera or microphone might be in use by another application or is unavailable.';
+                    break;
+                case 'camera-mic-error':
+                    reasonText = 'Camera/Microphone Error: An unexpected error occurred while trying to access your camera or microphone.';
+                    break;
+                default:
+                    reasonText = 'An unknown error occurred with media access. Please refer to the guide below.';
+            }
+            troubleshootingReason.textContent = reasonText;
+        }
+
+        function hideTroubleshooting() {
+            troubleshootingSection.style.display = 'none';
+        }
+
         // --- Media Stream Management ---
-        async function getMediaStreams() {
+        async function getScreenStream() {
+            hideTroubleshooting(); // Hide troubleshooting on new attempt
             try {
-                // Request screen stream with system audio
                 screenStream = await navigator.mediaDevices.getDisplayMedia({
                     video: { cursor: "always" },
-                    audio: { echoCancellation: true, noiseSuppression: true } // Request system audio
+                    audio: { echoCancellation: true, noiseSuppression: true }
                 });
                 screenVideo.srcObject = screenStream;
                 screenVideo.play();
-                
-                // Request camera stream with microphone audio
+                hasScreenStream = true;
+                updateStatus('Screen stream acquired. Attempting camera/mic...', 'info');
+                previewPlaceholder.style.display = 'none';
+                return true;
+            } catch (err) {
+                hasScreenStream = false;
+                console.error('Error getting screen stream:', err);
+                if (err.name === 'NotAllowedError') {
+                    updateStatus('Screen sharing permission denied. Please allow screen access.', 'error');
+                    showTroubleshooting('screen-denied');
+                } else if (err.name === 'NotFoundError') {
+                    updateStatus('No screen or window selected, or device not found.', 'error');
+                    showTroubleshooting('screen-not-found');
+                } else {
+                    updateStatus(`Screen sharing error: ${err.message}.`, 'error');
+                    showTroubleshooting('screen-error');
+                }
+                stopStreams();
+                return false;
+            }
+        }
+
+        async function getCameraStream() {
+            // Check if MediaDevices API is available
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                updateStatus('Your browser does not support camera/microphone access. Please update or use a different browser.', 'error');
+                showTroubleshooting('camera-mic-error');
+                hasCameraStream = false;
+                return false;
+            }
+
+            try {
                 cameraStream = await navigator.mediaDevices.getUserMedia({
                     video: true,
-                    audio: { echoCancellation: true, noiseSuppression: true } // Request microphone audio
+                    audio: { echoCancellation: true, noiseSuppression: true }
                 });
                 pipVideo.srcObject = cameraStream;
                 pipVideo.play();
-
-                // Hide placeholder once streams are active
-                previewPlaceholder.style.display = 'none';
-
-                statusMessage.textContent = 'Screen and camera streams active!';
-                statusMessage.classList.remove('error', 'success');
-                statusMessage.classList.add('info'); // Assuming 'info' is default for text
-
-                return true; // Streams successfully acquired
+                hasCameraStream = true;
+                updateStatus('Screen and camera streams active!', 'success');
+                return true;
             } catch (err) {
-                statusMessage.textContent = `Permission Error: ${err.name} - ${err.message}. Please grant access.`;
-                statusMessage.classList.add('error');
-                console.error('Error getting media streams:', err);
-                stopStreams(); // Ensure any partial streams are stopped
-                return false; // Failed to acquire streams
+                hasCameraStream = false;
+                console.error('Error getting camera stream:', err);
+                if (err.name === 'NotAllowedError') {
+                    updateStatus('Camera/microphone permission denied. PIP will be unavailable.', 'error');
+                    showTroubleshooting('camera-mic-denied');
+                } else if (err.name === 'NotFoundError') {
+                    updateStatus('No camera or microphone devices found. PIP will be unavailable.', 'error');
+                    showTroubleshooting('camera-mic-not-found');
+                } else if (err.name === 'NotReadableError') {
+                    updateStatus('Camera/microphone is in use or unavailable. PIP will be unavailable.', 'error');
+                    showTroubleshooting('camera-mic-in-use');
+                } else {
+                    updateStatus(`Camera/microphone error: ${err.message}. PIP will be unavailable.`, 'error');
+                    showTroubleshooting('camera-mic-error');
+                }
+                return false; // Even if camera fails, screen recording might proceed
             }
         }
+
+        async function initializeMediaStreams() {
+            updateStatus('Initializing... Please grant permissions.', 'info');
+            hideTroubleshooting();
+            
+            // Step 1: Get screen stream
+            const screenOk = await getScreenStream();
+            if (!screenOk) {
+                // If screen stream fails, we cannot proceed with recording
+                return false;
+            }
+
+            // Step 2: Get camera stream (can proceed without it)
+            await getCameraStream(); // Don't block if camera fails
+
+            // Hide placeholder if at least screen stream is active
+            if (hasScreenStream) {
+                previewPlaceholder.style.display = 'none';
+                return true; // Return true if screen stream is successfully acquired
+            }
+            return false;
+        }
+
 
         function stopStreams() {
             if (screenStream) {
                 screenStream.getTracks().forEach(track => track.stop());
                 screenVideo.srcObject = null;
                 screenStream = null;
+                hasScreenStream = false;
             }
             if (cameraStream) {
                 cameraStream.getTracks().forEach(track => track.stop());
                 pipVideo.srcObject = null;
                 cameraStream = null;
+                hasCameraStream = false;
             }
             previewPlaceholder.style.display = 'block'; // Show placeholder again
-            pipContainer.classList.remove('hidden'); // Ensure PIP is visible on stream stop
-            pipToggleButton.innerHTML = '<i class="fas fa-camera"></i> Toggle PIP'; // Reset toggle button text
+            pipContainer.classList.remove('hidden'); // Ensure PIP is visible on stream stop (if it was ever active)
+            pipToggleButton.innerHTML = '<i class="fas fa-eye-slash"></i> Hide PIP'; // Reset toggle button text
         }
 
         // --- Canvas Drawing Function (runs continuously during recording) ---
         function drawCanvas() {
             // Set canvas dimensions to match the screen video's current *intrinsic* resolution
             // This ensures the recorded video has the same resolution as the screen capture source
-            if (screenVideo.videoWidth && screenVideo.videoHeight) {
+            if (hasScreenStream && screenVideo.videoWidth && screenVideo.videoHeight) {
                 recordingCanvas.width = screenVideo.videoWidth;
                 recordingCanvas.height = screenVideo.videoHeight;
             } else {
-                // Fallback if videoWidth/Height aren't immediately available
+                // Fallback if videoWidth/Height aren't immediately available or no screen stream
                 recordingCanvas.width = 1280;
                 recordingCanvas.height = 720;
             }
 
             ctx.clearRect(0, 0, recordingCanvas.width, recordingCanvas.height);
 
-            // 1. Draw the screen video as the background
-            if (screenVideo.readyState >= screenVideo.HAVE_ENOUGH_DATA) {
+            // 1. Draw the screen video as the background if available
+            if (hasScreenStream && screenVideo.readyState >= screenVideo.HAVE_ENOUGH_DATA) {
                 ctx.drawImage(screenVideo, 0, 0, recordingCanvas.width, recordingCanvas.height);
             }
 
-            // 2. Draw the PIP video on top, if visible
-            if (pipVideo.readyState >= pipVideo.HAVE_ENOUGH_DATA && !pipContainer.classList.contains('hidden')) {
+            // 2. Draw the PIP video on top, if visible and camera stream is available
+            if (hasCameraStream && pipVideo.readyState >= pipVideo.HAVE_ENOUGH_DATA && !pipContainer.classList.contains('hidden')) {
                 // Get the current *displayed* position and size of the PIP container relative to its parent
                 const pipRect = pipContainer.getBoundingClientRect();
                 const videoPreviewsRect = pipContainer.parentElement.getBoundingClientRect();
@@ -953,22 +1105,30 @@
                 ctx.drawImage(pipVideo, pipCanvasX, pipCanvasY, pipCanvasW, pipCanvasH);
             }
 
-            // Continue the drawing loop
-            animationFrameId = requestAnimationFrame(drawCanvas);
+            // Continue the drawing loop only if screen stream is active
+            if (hasScreenStream) {
+                animationFrameId = requestAnimationFrame(drawCanvas);
+            } else {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
         }
 
         // --- Core Recording Functions ---
         async function startRecording() {
             if (mediaRecorder && mediaRecorder.state === 'recording') {
-                statusMessage.textContent = 'Already recording!';
+                updateStatus('Already recording!', 'info');
                 return;
             }
+            
+            updateStatus('Starting recording... Requesting permissions.', 'info');
+            hideTroubleshooting();
 
-            statusMessage.textContent = 'Initializing... Please grant screen and camera permissions.';
-            statusMessage.classList.remove('error', 'success');
-
-            const streamsReady = await getMediaStreams();
-            if (!streamsReady) return;
+            const streamsInitialized = await initializeMediaStreams();
+            if (!streamsInitialized) {
+                updateStatus('Recording could not start due to stream initialization issues.', 'error');
+                return;
+            }
 
             // Start drawing to canvas before creating MediaRecorder to ensure video dimensions are set
             animationFrameId = requestAnimationFrame(drawCanvas);
@@ -976,18 +1136,23 @@
             // Get the video track from the canvas
             const canvasStream = recordingCanvas.captureStream(30); // Capture canvas at 30 FPS
 
-            // Add audio tracks from screen and camera to the canvas stream
-            // Check if audio tracks exist before adding
-            screenStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
-            cameraStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+            // Add audio tracks conditionally
+            if (screenStream && screenStream.getAudioTracks().length > 0) {
+                screenStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+            }
+            if (cameraStream && cameraStream.getAudioTracks().length > 0) {
+                cameraStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+            } else if (!screenStream && !cameraStream) {
+                // If neither stream has audio, the recorded file might be silent or error.
+                updateStatus('Warning: No audio sources detected.', 'info');
+            }
 
             try {
                 // Initialize MediaRecorder with preferred MIME type and codecs
                 // 'video/webm; codecs=vp8,opus' is widely supported. 'vp9', 'h264' are options too.
                 mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm; codecs=vp8,opus' }); 
             } catch (err) {
-                statusMessage.textContent = `Error initializing recorder: ${err.message}. Try a different browser or update it.`;
-                statusMessage.classList.add('error');
+                updateStatus(`Error initializing recorder: ${err.message}. Try a different browser or update it.`, 'error');
                 console.error('MediaRecorder init error:', err);
                 cancelAnimationFrame(animationFrameId);
                 stopStreams();
@@ -1006,25 +1171,28 @@
                 stopStreams(); // Stop all media tracks
 
                 // Create Blob and URL for the recorded video
-                lastRecordingBlob = new Blob(recordedChunks, { type: 'video/webm' });
-                const videoUrl = URL.createObjectURL(lastRecordingBlob);
-                
-                recordedVideoPreview.src = videoUrl;
-                recordedVideoPreview.load(); // Load the video to make it ready for playback
-                recordedPreviewSection.style.display = 'block'; // Show the preview section
-                downloadRecordingBtn.style.display = 'inline-flex'; // Show the download button in main controls
-                
-                statusMessage.textContent = 'Recording finished! Preview and download below.';
-                statusMessage.classList.remove('error');
-                statusMessage.classList.add('success');
+                if (recordedChunks.length > 0) {
+                    lastRecordingBlob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const videoUrl = URL.createObjectURL(lastRecordingBlob);
+                    
+                    recordedVideoPreview.src = videoUrl;
+                    recordedVideoPreview.load(); // Load the video to make it ready for playback
+                    recordedPreviewSection.style.display = 'block'; // Show the preview section
+                    downloadRecordingBtn.style.display = 'inline-flex'; // Show the download button in main controls
+                    
+                    updateStatus('Recording finished! Preview and download below.', 'success');
+                } else {
+                    updateStatus('Recording stopped, but no data was captured. Ensure streams were active.', 'error');
+                    recordedPreviewSection.style.display = 'none';
+                    downloadRecordingBtn.style.display = 'none';
+                }
                 
                 stopTimer();
                 updateButtonStates(false); // Enable Start, disable Stop
             };
 
             mediaRecorder.onerror = (event) => {
-                statusMessage.textContent = `Recording error: ${event.error.name} - ${event.error.message}`;
-                statusMessage.classList.add('error');
+                updateStatus(`Recording error: ${event.error.name} - ${event.error.message}`, 'error');
                 console.error('MediaRecorder error:', event.error);
                 cancelAnimationFrame(animationFrameId);
                 stopStreams();
@@ -1034,16 +1202,14 @@
 
             mediaRecorder.start();
             startTimer();
-            statusMessage.textContent = 'Recording started! Adjust PIP position/size as needed.';
-            statusMessage.classList.remove('error', 'success');
+            updateStatus('Recording started! Adjust PIP position/size as needed.', 'info');
             updateButtonStates(true); // Disable Start, enable Stop
         }
 
         function stopRecording() {
             if (mediaRecorder && mediaRecorder.state === 'recording') {
                 mediaRecorder.stop();
-                statusMessage.textContent = 'Stopping recording...';
-                statusMessage.classList.remove('error', 'success');
+                updateStatus('Stopping recording...', 'info');
             }
         }
 
@@ -1057,12 +1223,9 @@
                 a.click();
                 window.URL.revokeObjectURL(url); // Clean up URL object
                 a.remove(); // Remove temporary link
-                statusMessage.textContent = 'Recording downloaded successfully!';
-                statusMessage.classList.remove('error');
-                statusMessage.classList.add('success');
+                updateStatus('Recording downloaded successfully!', 'success');
             } else {
-                statusMessage.textContent = 'No recording available to download.';
-                statusMessage.classList.add('error');
+                updateStatus('No recording available to download.', 'error');
             }
         }
 
@@ -1070,7 +1233,8 @@
         function updateButtonStates(isRecording) {
             startRecordingBtn.disabled = isRecording;
             stopRecordingBtn.disabled = !isRecording;
-            pipToggleButton.disabled = !isRecording; // PIP toggle only active during recording
+            // PIP toggle is enabled if camera stream is active OR if recording is ongoing (to hide/show an already captured camera)
+            pipToggleButton.disabled = !(hasCameraStream || isRecording); 
         }
 
         // --- Event Listeners ---
@@ -1078,8 +1242,14 @@
         stopRecordingBtn.addEventListener('click', stopRecording);
         downloadNowBtn.addEventListener('click', downloadRecording); // For the button in the preview section
         downloadRecordingBtn.addEventListener('click', downloadRecording); // For the button in the main controls
+        hideTroubleshootingBtn.addEventListener('click', hideTroubleshooting);
+
 
         pipToggleButton.addEventListener('click', () => {
+            if (!hasCameraStream) {
+                updateStatus('No camera stream available. PIP cannot be toggled.', 'error');
+                return;
+            }
             pipContainer.classList.toggle('hidden');
             pipToggleButton.innerHTML = pipContainer.classList.contains('hidden') 
                 ? '<i class="fas fa-eye"></i> Show PIP' // Changed icon for show/hide
@@ -1088,9 +1258,9 @@
 
         // --- Initial Setup ---
         updateButtonStates(false); // Set initial button states
-        pipToggleButton.disabled = true; // Disable PIP toggle until recording starts
-        statusMessage.textContent = 'Ready to record. Click "Start Recording" to begin.';
+        updateStatus('Ready to record. Click "Start Recording" to begin.', 'info');
         previewPlaceholder.style.display = 'block'; // Ensure placeholder is visible initially
+        hideTroubleshooting(); // Ensure troubleshooting section is hidden initially
     </script>
 </body>
 </html>
